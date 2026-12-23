@@ -10,7 +10,7 @@ on:
         description: "每日签到（可能触发人机验证）"
         required: false
         type: boolean
-        default: true
+        default: false
       BrowsePost:
         description: "浏览帖子超过 10 秒"
         required: false
