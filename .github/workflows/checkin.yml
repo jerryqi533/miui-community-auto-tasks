@@ -163,7 +163,20 @@ jobs:
           fi
           DELAY="300"
           TASKS_ARG=""
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            # 定时执行默认包含每日签到；若 MIUI_TASKS 已配置，则在其基础上补齐 CheckIn。
+            # 手动触发完全以页面勾选为准，避免覆盖用户的显式选择。
+            BASE_TASKS="CheckIn,BrowsePost,BrowseUserPage,WxSign"
+            TASKS_CSV="$(printf '%s' "${MIUI_TASKS:-}" | tr -d '[:space:]')"
+            if [ -z "$TASKS_CSV" ] || [ "$TASKS_CSV" = "none" ]; then
+              TASKS_ARG="--tasks ${BASE_TASKS}"
+            else
+              case ",${TASKS_CSV}," in
+                *",CheckIn,"*) TASKS_ARG="--tasks ${TASKS_CSV}" ;;
+                *) TASKS_ARG="--tasks CheckIn,${TASKS_CSV}" ;;
+              esac
+            fi
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             if [ "${{ github.event.inputs.skip_delay }}" != "false" ]; then
               DELAY="0"
             fi
