@@ -164,17 +164,15 @@ jobs:
           DELAY="300"
           TASKS_ARG=""
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            # 定时执行默认包含每日签到；若 MIUI_TASKS 已配置，则在其基础上补齐 CheckIn。
-            # 手动触发完全以页面勾选为准，避免覆盖用户的显式选择。
-            BASE_TASKS="CheckIn,BrowsePost,BrowseUserPage,WxSign"
+            # 每日签到改由本机 MuMu 自动化完成（云端 IP 每次都会触发极验）。
+            # 云端定时任务只做不会触发极验的浏览任务，并尊重 MIUI_TASKS 显式配置。
+            # 手动触发仍完全以页面勾选为准。
+            BASE_TASKS="BrowsePost,BrowseUserPage"
             TASKS_CSV="$(printf '%s' "${MIUI_TASKS:-}" | tr -d '[:space:]')"
             if [ -z "$TASKS_CSV" ] || [ "$TASKS_CSV" = "none" ]; then
               TASKS_ARG="--tasks ${BASE_TASKS}"
             else
-              case ",${TASKS_CSV}," in
-                *",CheckIn,"*) TASKS_ARG="--tasks ${TASKS_CSV}" ;;
-                *) TASKS_ARG="--tasks CheckIn,${TASKS_CSV}" ;;
-              esac
+              TASKS_ARG="--tasks ${TASKS_CSV}"
             fi
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             if [ "${{ github.event.inputs.skip_delay }}" != "false" ]; then
